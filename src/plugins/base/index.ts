@@ -1,4 +1,4 @@
-import { Plugin, ProjectOptions } from '../types'
+import type { Plugin, ProjectOptions } from '../types.js'
 
 export const createBasePlugin = (options: ProjectOptions): Plugin => {
     const { projectName, useTypescript} = options

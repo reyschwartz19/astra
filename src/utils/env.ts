@@ -1,5 +1,5 @@
 import path from 'path'
-import {createFile} from './files'
+import {createFile} from './files.js'
 
 export const writeEnvFile = async (projectPath: string, vars: Record<string, string>) => {
     const lines = Object.entries(vars)

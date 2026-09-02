@@ -1,4 +1,4 @@
-import { Plugin, ProjectOptions } from "../types";
+import type { Plugin, ProjectOptions } from '../types.js'
 
 export const createPrismaPlugin = (options: ProjectOptions): Plugin => {
     const {projectName, useTypescript} = options
@@ -71,4 +71,3 @@ export const createPrismaPlugin = (options: ProjectOptions): Plugin => {
             }
         }
 }
-         

@@ -1,4 +1,4 @@
-import { Plugin, ProjectOptions } from '../types'
+import type { Plugin, ProjectOptions } from '../types.js'
 
 export function createCiPlugin(options: ProjectOptions): Plugin {
   const { projectName, useTypescript, extras } = options

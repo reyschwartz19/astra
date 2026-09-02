@@ -1,4 +1,4 @@
-import { Plugin, ProjectOptions } from '../types'
+import type { Plugin, ProjectOptions } from '../types.js'
 
 export function createDockerPlugin(options: ProjectOptions): Plugin {
   const { projectName, extras } = options
