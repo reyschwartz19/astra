@@ -38,7 +38,7 @@ app.listen(PORT, () => {
     name: 'base',
     dependencies: ['express'],
     devDependencies: useTypescript 
-      ? ['typescript', 'ts-node', '@types/node', '@types/express']
+      ? ['typescript', 'tsx', '@types/node@^20.12.0', '@types/express']
       : [],
     files: [
         {
@@ -66,7 +66,7 @@ app.listen(PORT, () => {
       NODE_ENV: 'development',
     },
     packageScripts: useTypescript ? {
-      dev: 'ts-node src/index.ts',
+      dev: 'tsx src/index.ts',
       build: 'tsc',
       start: 'node dist/index.js',
     } : {
