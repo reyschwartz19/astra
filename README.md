@@ -1,6 +1,6 @@
 # create-astra
 
-A CLI tool that scaffolds production-ready backend projects with everything wired up automatically. No more manually editing config files, no more copy-pasting boilerplate.
+A CLI tool that scaffolds Express starter projects with everything wired up automatically. No more manually editing config files, no more copy-pasting boilerplate.
 
 ```bash
 npx create-astra
@@ -33,6 +33,10 @@ Depending on your selections, create-astra generates a fully wired project with:
 
 ## Usage
 
+Use Node.js 24 and npm. The CLI supports Node.js 20.12 or newer. If you select Prisma 7, use Node.js 20.19.x or later in the 20.x line, 22.12 or later in the 22.x line, or 24+.
+
+Choose a new folder name like `my-app`. Press Space to select extras or Enter to skip them all.
+
 ```bash
 npx create-astra
 ```
@@ -43,7 +47,7 @@ Follow the interactive prompts:
 What is your project name? my-app
 Select a language: Node.js
 Select a framework: Express (TypeScript)
-Select extra features: Prisma, Docker, CI/CD
+Select extra features: Prisma, Docker, GitHub Actions CI
 ```
 
 Then:
@@ -70,13 +74,16 @@ npm run dev
 
 ## After setup
 
-If you selected Prisma, you need to:
+The server reads `PORT` from `.env` and defaults to http://localhost:3000. Docker users can run `docker compose up --build` instead of starting the server locally.
 
-1. Set up a postgres database
-2. Update `DATABASE_URL` in your `.env` with real credentials
-3. Run `npm run db:migrate` to create your tables
+If you selected Prisma, Astra already ran `npm run db:generate`. To start using the database:
 
-The Prisma client is already generated during setup so TypeScript types resolve immediately.
+1. With Docker, run `docker compose up -d postgres`. Otherwise, set `DATABASE_URL` in `.env` to your PostgreSQL connection string.
+2. Add your first model to `prisma/schema.prisma`.
+3. Run `npm run db:migrate -- --name init`, then `npm run db:generate` whenever the schema changes.
+4. Import the client from `src/lib/prisma` in your routes.
+
+The bundled database credentials are for local development only. The app container connects to `postgres` on the Compose network. Local commands use `localhost`. Rebuild the image after changing the schema.
 
 ---
 
@@ -98,7 +105,7 @@ Want to add support for a new language or framework? See [CONTRIBUTING.md](./CON
 |---|---|
 | Prisma | schema, config, adapter, client, db scripts |
 | Docker | Dockerfile, docker-compose, .dockerignore |
-| CI/CD | GitHub Actions pipeline |
+| GitHub Actions CI | GitHub Actions pipeline |
 
 Want to add a new plugin? See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
@@ -107,11 +114,14 @@ Want to add a new plugin? See [CONTRIBUTING.md](./CONTRIBUTING.md).
 ## Local development
 
 ```bash
-git clone https://github.com/your-username/create-astra
-cd create-astra
-npm install
+git clone https://github.com/reyschwartz19/astra.git
+cd astra
+npm ci
+npm test
 npm run dev
 ```
+
+`npm test` installs dependencies in temporary projects and checks both Express variants. Use Node.js 24 with npm registry access. No running database or Docker daemon is needed.
 
 ---
 

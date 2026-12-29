@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
+    "test": "npm run build && node --test",
     "prepare": "npm run build"
   },
   "keywords": [
