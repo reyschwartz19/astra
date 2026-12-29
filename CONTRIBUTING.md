@@ -226,8 +226,8 @@ You never touch the Node generator. Your work is entirely additive.
 ## Running locally
 
 ```bash
-git clone https://github.com/your-username/create-astra
-cd create-astra
+git clone https://github.com/reyschwartz19/astra.git
+cd astra
 npm install
 npm run dev
 ```

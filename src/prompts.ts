@@ -1,3 +1,4 @@
+import { validateProjectName } from './utils/files.js'
 import * as clack from "@clack/prompts";
 
 export const getProjectOptions = async () => {
@@ -6,12 +7,8 @@ export const getProjectOptions = async () => {
     const projectName = await clack.text({
         message: 'What is your project name?',
         placeholder: 'my-app',
-        validate(value) {
-            if (!value || value.trim() === '') {
-                return 'Project name cannot be empty.'
-            }
-        }
-    }) 
+        validate: validateProjectName
+    })
 
     if (clack.isCancel(projectName)) {
         clack.cancel('Operation cancelled.')
@@ -21,7 +18,7 @@ export const getProjectOptions = async () => {
     const language = await clack.select({
         message: 'Select a language:',
         options: [
-            {value: 'node', label: 'Js(node)'}
+            {value: 'node', label: 'Node.js'}
         ]
     })
 
@@ -58,10 +55,11 @@ export const getProjectOptions = async () => {
 
     const extras = await clack.multiselect({
         message: 'Select extra features:',
+        required: false,
         options: [
             {value: 'prisma', label: 'Prisma'},
             {value: 'docker', label: 'Docker'},
-            {value: 'ci', label: 'CI/CD'},
+            {value: 'ci', label: 'GitHub Actions CI'},
         ]
     })
 

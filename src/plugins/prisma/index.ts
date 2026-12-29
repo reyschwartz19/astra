@@ -1,73 +1,72 @@
 import type { Plugin, ProjectOptions } from '../types.js'
 
 export const createPrismaPlugin = (options: ProjectOptions): Plugin => {
-    const {projectName, useTypescript} = options
-    const prismaConfig = `prisma.config.ts`
+    const { projectName, useTypescript } = options
     const schemaContent = `generator client {
-    provider = "prisma-client"
-    output   = "../generated/prisma"
-    }
+  provider = "prisma-client-js"
+}
 
-    datasource db {
-    provider = "postgresql"
-    }`  
+datasource db {
+  provider = "postgresql"
+}
+`
 
-    const prismaConfigContent = `import path from 'path'
-  import { defineConfig } from 'prisma/config'
+    const prismaConfigContent = `import 'dotenv/config'
+import { defineConfig } from 'prisma/config'
 
-  export default defineConfig({
-  earlyAccess: true,
-  schema: path.join('prisma', 'schema.prisma'),
-  migrate: {
-    async adapter() {
-      const { PrismaPg } = await import('@prisma/adapter-pg')
-      return new PrismaPg({ connectionString: process.env.DATABASE_URL })
-    }
+export default defineConfig({
+  schema: 'prisma/schema.prisma',
+  datasource: {
+    url: process.env.DATABASE_URL
   }
-})`
+})
+`
 
     const prismaClientContent = useTypescript
-  ? `import { PrismaClient } from '../../generated/prisma'
-  import { PrismaPg } from '@prisma/adapter-pg'
+  ? `import 'dotenv/config'
+import { PrismaClient } from '@prisma/client'
+import { PrismaPg } from '@prisma/adapter-pg'
 
-  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! })
-  const prisma = new PrismaClient({ adapter })
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+const prisma = new PrismaClient({ adapter })
 
-  export default prisma`
-  : `const { PrismaClient } = require('../../generated/prisma')
-  const { PrismaPg } = require('@prisma/adapter-pg')
+export default prisma
+`
+  : `require('dotenv/config')
+const { PrismaClient } = require('@prisma/client')
+const { PrismaPg } = require('@prisma/adapter-pg')
 
-  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
-  const prisma = new PrismaClient({ adapter })
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+const prisma = new PrismaClient({ adapter })
 
-  module.exports = prisma`  
+module.exports = prisma
+`
 
     return {
-            name: 'prisma',
-            dependencies: ['@prisma/client', '@prisma/adapter-pg', 'pg'],
-            devDependencies: ['prisma'],
-            files: [
-                {
-                    path: `${projectName}/prisma/schema.prisma`,
-                    content: schemaContent
-                },
-                {
-                    path: `${projectName}/${prismaConfig}`,
-                    content: prismaConfigContent
-                },
-                {
-                    path: `${projectName}/src/lib/prisma.${useTypescript ? 'ts' : 'js'}`,
-                    content: prismaClientContent
-
-                }
-            ],
-            envVars: {
-                DATABASE_URL: 'postgresql://user:password@localhost:5432/mydb'
+        name: 'prisma',
+        dependencies: ['@prisma/client@7', '@prisma/adapter-pg@7', 'pg'],
+        devDependencies: ['prisma@7'],
+        files: [
+            {
+                path: `${projectName}/prisma/schema.prisma`,
+                content: schemaContent
             },
-            packageScripts: {
-                'db:generate': 'prisma generate',
-                'db:migrate': 'prisma migrate dev',
-                'db:studio': 'prisma studio'
+            {
+                path: `${projectName}/prisma.config.ts`,
+                content: prismaConfigContent
+            },
+            {
+                path: `${projectName}/src/lib/prisma.${useTypescript ? 'ts' : 'js'}`,
+                content: prismaClientContent
             }
+        ],
+        envVars: {
+            DATABASE_URL: 'postgresql://user:password@localhost:5432/mydb'
+        },
+        packageScripts: {
+            'db:generate': 'prisma generate',
+            'db:migrate': 'prisma migrate dev',
+            'db:studio': 'prisma studio'
         }
+    }
 }

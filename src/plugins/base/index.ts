@@ -1,27 +1,17 @@
 import type { Plugin, ProjectOptions } from '../types.js'
 
 export const createBasePlugin = (options: ProjectOptions): Plugin => {
-    const { projectName, useTypescript} = options
-    const ext = useTypescript ? 'ts' : 'js'
-    const srcEntry = useTypescript ? 
-`import express from 'express'
+  const { projectName, useTypescript } = options
+  const ext = useTypescript ? 'ts' : 'js'
+  const imports = useTypescript
+    ? `import 'dotenv/config'
+import express from 'express'`
+    : `require('dotenv/config')
+const express = require('express')`
+
+  const srcEntry = `${imports}
 
 const app = express()
-const PORT = process.env.PORT || 3000
-
-app.use(express.json())
-
-app.get('/', (req,res) => {
-res.json({message: 'Hello from ${projectName}'})
-})
-
-app.listen(PORT, () => {
-  console.log(\`Server running on port \${PORT}\`)
-})
-`
- :
-  `const express = require('express')
-   const app = express()
 const PORT = process.env.PORT || 3000
 
 app.use(express.json())
@@ -33,24 +23,25 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
   console.log(\`Server running on port \${PORT}\`)
 })
-  `
-  return{
+`
+
+  return {
     name: 'base',
-    dependencies: ['express'],
-    devDependencies: useTypescript 
-      ? ['typescript', 'tsx', '@types/node@^20.12.0', '@types/express']
+    dependencies: ['express@5', 'dotenv@17'],
+    devDependencies: useTypescript
+      ? ['typescript@6', 'tsx@4', '@types/node@22', '@types/express@5']
       : [],
     files: [
-        {
-            path: `${projectName}/src/index.${ext}`,
-            content: srcEntry
-        },
-    ...(useTypescript ? [{
+      {
+        path: `${projectName}/src/index.${ext}`,
+        content: srcEntry
+      },
+      ...(useTypescript ? [{
         path: `${projectName}/tsconfig.json`,
         content: JSON.stringify({
           compilerOptions: {
             target: 'es2020',
-            module: 'commonjs',
+            module: 'NodeNext',
             rootDir: 'src',
             outDir: 'dist',
             strict: true,
@@ -59,9 +50,9 @@ app.listen(PORT, () => {
           },
           include: ['src/**/*']
         }, null, 2)
-      }] : []),    
+      }] : []),
     ],
-     envVars: {
+    envVars: {
       PORT: '3000',
       NODE_ENV: 'development',
     },
